@@ -7,8 +7,6 @@
 - Improved GitHub Actions CI/CD workflows for reliable package verification.
 - Configured automated publishing to pub.dev using OpenID Connect (OIDC).
 - Added automated GitHub Release creation with generated release notes.
-- Improved GitHub Pages deployment workflow for the interactive web showcase.
-- Enhanced release version validation and duplicate publication protection.
 - Maintained compatibility with SHA-256 Git repositories.
 
 ## 0.1.1
