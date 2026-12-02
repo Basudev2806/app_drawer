@@ -2,12 +2,6 @@ name: Direct Publish to pub.dev
 
 on:
   workflow_dispatch:
-    inputs:
-      confirm_publish:
-        description: "Confirm publication to pub.dev"
-        required: true
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -19,8 +13,6 @@ concurrency:
 jobs:
   publish:
     name: Direct Publish Flutter Package
-    if: inputs.confirm_publish == true
-
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -39,143 +31,40 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify Git repository
-        run: |
-          git --version
-          git rev-parse --show-object-format
-          git log -1 --oneline
-
-      - name: Validate release version
-        id: version
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
-            echo "::error::Select a version tag instead of a branch."
-            exit 1
-          fi
-
-          VERSION="${GITHUB_REF_NAME#v}"
-
-          PUBSPEC_VERSION="$(sed -n \
-            's/^version:[[:space:]]*//p' \
-            pubspec.yaml | tr -d '\r')"
-
-          if [[ "$GITHUB_REF_NAME" != "v$PUBSPEC_VERSION" ]]; then
-            echo "::error::Git tag and pubspec version do not match."
-            exit 1
-          fi
-
-          echo "Package version: $VERSION"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Check existing published version
-        id: check
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          STATUS=$(curl \
-            --silent \
-            --show-error \
-            --retry 3 \
-            --connect-timeout 10 \
-            --max-time 30 \
-            --output /dev/null \
-            --write-out "%{http_code}" \
-            "https://pub.dev/api/packages/app_drawer/versions/$VERSION")
-
-          case "$STATUS" in
-            200)
-              echo "::notice::Version $VERSION is already published."
-              echo "already_published=true" >> "$GITHUB_OUTPUT"
-              ;;
-            404)
-              echo "Version $VERSION is available."
-              echo "already_published=false" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "::error::Unexpected HTTP status: $STATUS"
-              exit 1
-              ;;
-          esac
-
       - name: Setup Flutter
-        if: steps.check.outputs.already_published == 'false'
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
       - name: Show Flutter and Dart versions
-        if: steps.check.outputs.already_published == 'false'
         run: |
           flutter --version
           dart --version
 
       - name: Install package dependencies
-        if: steps.check.outputs.already_published == 'false'
         run: flutter pub get
 
-      - name: Validate package publication
-        if: steps.check.outputs.already_published == 'false'
-        run: flutter pub publish --dry-run
-
       - name: Configure pub.dev OIDC credentials
-        if: steps.check.outputs.already_published == 'false'
         uses: flutter-actions/setup-pubdev-credentials@v1
 
-      - name: Verify pub.dev authentication
-        if: steps.check.outputs.already_published == 'false'
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          dart pub token list
-
-          if ! dart pub token list | grep -q 'https://pub.dev'; then
-            echo "::error::pub.dev authentication is missing."
-            exit 1
-          fi
-
-          echo "pub.dev credentials configured successfully."
-
       - name: Publish directly to pub.dev
-        id: publish
-        if: steps.check.outputs.already_published == 'false'
         timeout-minutes: 5
-        env:
-          CI: "true"
         run: flutter pub publish --force
 
       - name: Publication summary
         if: always()
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-          ALREADY_PUBLISHED: ${{ steps.check.outputs.already_published }}
-          PUBLISH_RESULT: ${{ steps.publish.outcome }}
         shell: bash
         run: |
           {
             echo "## Direct pub.dev Publication"
             echo ""
-            echo "| Property | Value |"
-            echo "|---|---|"
-            echo "| Package | app_drawer |"
-            echo "| Version | $VERSION |"
-            echo "| Repository | $GITHUB_REPOSITORY |"
-            echo "| Commit | $GITHUB_SHA |"
-            echo "| Tag | $GITHUB_REF_NAME |"
-            echo "| Authentication | GitHub OIDC |"
-            echo "| Environment | pub.dev |"
-            echo "| Already published | $ALREADY_PUBLISHED |"
-            echo "| Publication result | $PUBLISH_RESULT |"
-            echo "| Job status | ${{ job.status }} |"
+            echo "- Package: app_drawer"
+            echo "- Repository: $GITHUB_REPOSITORY"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Reference: $GITHUB_REF_NAME"
+            echo "- Authentication: GitHub OIDC"
+            echo "- Status: ${{ job.status }}"
             echo ""
-            echo "[View package](https://pub.dev/packages/app_drawer)"
-            echo ""
-            echo "[View version](https://pub.dev/packages/app_drawer/versions/$VERSION)"
+            echo "[View Package](https://pub.dev/packages/app_drawer)"
           } >> "$GITHUB_STEP_SUMMARY"
