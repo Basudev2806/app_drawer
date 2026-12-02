@@ -1,3 +1,4 @@
+
 name: Repository Diagnostic
 
 on:
@@ -10,24 +11,66 @@ permissions:
 
 jobs:
   runner-test:
+    name: Runner Compatibility
     runs-on: ubuntu-latest
 
     steps:
-      - name: Test runner
+      - name: Check runner environment
         run: |
           echo "GitHub Actions runner is working"
+          uname -a
           git --version
+          node --version
+
+      - name: Check SHA-256 support
+        run: |
+          git init --object-format=sha256 "$RUNNER_TEMP/sha256-test"
+          git -C "$RUNNER_TEMP/sha256-test" rev-parse --show-object-format
+
+      - name: Check GitHub context
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF"
+          echo "Commit: $GITHUB_SHA"
+          echo "Commit hash length: ${#GITHUB_SHA}"
 
   checkout-test:
+    name: SHA-256 Checkout Compatibility
     needs: runner-test
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        env:
+          GIT_TRACE: "1"
+          GIT_TRACE_PACKET: "1"
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Check repository hash format
-        run: git rev-parse --show-object-format
+        run: |
+          git rev-parse --show-object-format
+
+      - name: Verify commit
+        run: |
+          git rev-parse HEAD
+          git log -1 --oneline
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Check repository integrity
         run: git fsck --full
+
+      - name: Check repository status
+        run: |
+          git status
+          git branch -a
+
+      - name: Diagnostic summary
+        if: always()
+        run: |
+          echo "## Repository Diagnostic" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Repository: $GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Job status: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"

@@ -1,3 +1,4 @@
+
 name: Publish to pub.dev
 
 on:
@@ -8,29 +9,64 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pub-dev-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   verify:
+    name: Verify Flutter package
     uses: ./.github/workflows/ci.yml
 
   publish:
+    name: Publish Flutter package to pub.dev
     needs: verify
     runs-on: ubuntu-latest
-    environment: pub.dev
+    timeout-minutes: 30
+
+    environment:
+      name: pub.dev
+      url: https://pub.dev/packages/app_drawer
+
     permissions:
       contents: read
       id-token: write
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify Git repository
+        run: |
+          git --version
+          git rev-parse --show-object-format
+          git log -1 --oneline
 
       - name: Verify tag matches pubspec version
+        shell: bash
         run: |
+          set -euo pipefail
+
           TAG_VERSION="${GITHUB_REF_NAME#v}"
           PUBSPEC_VERSION="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | tr -d '\r')"
-          if [ "$TAG_VERSION" != "$PUBSPEC_VERSION" ]; then
-            echo "Tag version ($TAG_VERSION) does not match pubspec.yaml version ($PUBSPEC_VERSION)"
+
+          echo "Git tag version: $TAG_VERSION"
+          echo "Package version: $PUBSPEC_VERSION"
+
+          if [ -z "$PUBSPEC_VERSION" ]; then
+            echo "::error::Version not found in pubspec.yaml"
             exit 1
           fi
+
+          if [ "$TAG_VERSION" != "$PUBSPEC_VERSION" ]; then
+            echo "::error::Tag version ($TAG_VERSION) does not match pubspec.yaml version ($PUBSPEC_VERSION)"
+            exit 1
+          fi
+
+          echo "Package version validation successful"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -38,8 +74,24 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install dependencies
+      - name: Show Flutter and Dart versions
+        run: |
+          flutter --version
+          dart --version
+
+      - name: Install package dependencies
         run: flutter pub get
 
+      - name: Validate package publication
+        run: flutter pub publish --dry-run
+
       - name: Publish to pub.dev
-        run: dart pub publish --force
+        run: flutter pub publish --force
+
+      - name: Publication summary
+        run: |
+          echo "## Package Publication Successful" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Package: app_drawer" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version: ${GITHUB_REF_NAME#v}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Package URL: https://pub.dev/packages/app_drawer" >> "$GITHUB_STEP_SUMMARY"

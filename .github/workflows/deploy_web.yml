@@ -1,3 +1,4 @@
+
 name: Deploy web demo
 
 on:
@@ -7,8 +8,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -16,10 +15,25 @@ concurrency:
 
 jobs:
   build:
+    name: Build Flutter web demo
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify Git repository
+        run: |
+          git --version
+          git rev-parse --show-object-format
+          git log -1 --oneline
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -27,14 +41,32 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Show Flutter and Dart versions
+        run: |
+          flutter --version
+          dart --version
+
       - name: Install package dependencies
+        run: flutter pub get
+
+      - name: Install example dependencies
+        working-directory: example
         run: flutter pub get
 
       - name: Build the example for the web
         working-directory: example
+        env:
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
         run: |
-          flutter pub get
-          flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+          flutter build web \
+            --release \
+            --base-href "/${REPOSITORY_NAME}/"
+
+      - name: Verify web build
+        run: |
+          test -f example/build/web/index.html
+          ls -lah example/build/web
+          du -sh example/build/web
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -42,12 +74,29 @@ jobs:
           path: example/build/web
 
   deploy:
+    name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Deployment summary
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          echo "## Flutter Web Deployment" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Status: Successfully deployed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Website: $PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
