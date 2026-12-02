@@ -2,7 +2,7 @@ name: app_drawer
 description: >-
   Focused Flutter navigation package featuring an animated app drawer with 49
   transition styles and optional scaffold integration.
-version: 0.1.0
+version: 0.1.1
 homepage: https://github.com/Basudev2806/app_drawer
 repository: https://github.com/Basudev2806/app_drawer
 issue_tracker: https://github.com/Basudev2806/app_drawer/issues
