@@ -1,7 +1,16 @@
 # app_drawer
 
-[![Pub Version](https://img.shields.io/pub/v/app_drawer?logo=dart)](https://pub.dev/packages/app_drawer)
+[![Pub Version](https://img.shields.io/pub/v/app_drawer?logo=dart&color=0175C2)](https://pub.dev/packages/app_drawer)
+[![Pub Points](https://img.shields.io/pub/points/app_drawer)](https://pub.dev/packages/app_drawer/score)
+[![Pub Likes](https://img.shields.io/pub/likes/app_drawer)](https://pub.dev/packages/app_drawer/score)
+[![Pub Downloads](https://img.shields.io/pub/dm/app_drawer)](https://pub.dev/packages/app_drawer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)](https://dart.dev)
+[![CI](https://github.com/Basudev2806/app_drawer/actions/workflows/ci.yml/badge.svg)](https://github.com/Basudev2806/app_drawer/actions/workflows/ci.yml)
+[![GitHub Stars](https://img.shields.io/github/stars/Basudev2806/app_drawer)](https://github.com/Basudev2806/app_drawer/stargazers)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-success?logo=github)](https://basudev2806.github.io/app_drawer/)
+[![Publisher](https://img.shields.io/badge/Publisher-techbanda.com-0175C2?logo=dart)](https://pub.dev/publishers/techbanda.com/packages)
 
 A focused, production-ready Flutter navigation library featuring an **Animated App Drawer** with **49 transition effects**, an **Animated Curved Bottom Navigation Bar**, and optional **Scaffold Integration**.
 

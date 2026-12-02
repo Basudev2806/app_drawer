@@ -131,7 +131,7 @@ class AppDrawerScope extends InheritedWidget {
   }
 }
 
-/// An animated navigation drawer supporting 14 transition styles,
+/// An animated navigation drawer supporting 49 transition styles,
 /// left/right and RTL-aware directions, drag gestures, expandable groups,
 /// custom headers/footers, and programmatic control via [AppDrawerController].
 class AppDrawer extends StatefulWidget {
