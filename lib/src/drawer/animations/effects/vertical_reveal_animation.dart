@@ -36,4 +36,3 @@ class VerticalRevealDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

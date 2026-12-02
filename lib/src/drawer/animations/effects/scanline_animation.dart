@@ -37,10 +37,7 @@ class ScanlineDrawerAnimation extends DrawerAnimation {
 }
 
 class _ScanlineClipper extends CustomClipper<Path> {
-  const _ScanlineClipper({
-    required this.progress,
-    required this.opensFromLeft,
-  });
+  const _ScanlineClipper({required this.progress, required this.opensFromLeft});
 
   final double progress;
   final bool opensFromLeft;
@@ -70,4 +67,3 @@ class _ScanlineClipper extends CustomClipper<Path> {
       oldClipper.progress != progress ||
       oldClipper.opensFromLeft != opensFromLeft;
 }
-

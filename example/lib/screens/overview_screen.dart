@@ -415,7 +415,8 @@ class _FeatureGrid extends StatelessWidget {
       (
         icon: Icons.swipe_rounded,
         title: 'Gesture & Scroll Safe',
-        desc: 'Edge-swipe to open and drag-to-close without fighting ListViews.',
+        desc:
+            'Edge-swipe to open and drag-to-close without fighting ListViews.',
       ),
       (
         icon: Icons.account_tree_outlined,
@@ -492,4 +493,3 @@ class _FeatureGrid extends StatelessWidget {
     );
   }
 }
-

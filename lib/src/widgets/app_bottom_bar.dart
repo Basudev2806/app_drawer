@@ -90,8 +90,7 @@ class AppBottomBar extends StatelessWidget {
             ? maxWidth
             : available;
         final isFloating =
-            floating ??
-            (available.isFinite && available >= floatingBreakpoint);
+            floating ?? (available.isFinite && available >= floatingBreakpoint);
 
         Widget bar = CurvedNavigationBarPro(
           items: <CurvedNavigationItemPro>[
@@ -164,4 +163,3 @@ class AppBottomBar extends StatelessWidget {
     );
   }
 }
-

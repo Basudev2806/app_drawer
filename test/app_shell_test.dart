@@ -89,10 +89,7 @@ void main() {
                 selectedIndex: tabIndex,
                 onDestinationSelected: (i) => setState(() => tabIndex = i),
                 destinations: const <NavigationDestination>[
-                  NavigationDestination(
-                    icon: Icon(Icons.home),
-                    label: 'First',
-                  ),
+                  NavigationDestination(icon: Icon(Icons.home), label: 'First'),
                   NavigationDestination(
                     icon: Icon(Icons.star),
                     label: 'Second',

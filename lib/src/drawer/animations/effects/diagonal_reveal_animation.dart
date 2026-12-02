@@ -37,10 +37,7 @@ class DiagonalRevealDrawerAnimation extends DrawerAnimation {
 }
 
 class _DiagonalClipper extends CustomClipper<Path> {
-  const _DiagonalClipper({
-    required this.progress,
-    required this.opensFromLeft,
-  });
+  const _DiagonalClipper({required this.progress, required this.opensFromLeft});
 
   final double progress;
   final bool opensFromLeft;
@@ -71,4 +68,3 @@ class _DiagonalClipper extends CustomClipper<Path> {
       oldClipper.progress != progress ||
       oldClipper.opensFromLeft != opensFromLeft;
 }
-

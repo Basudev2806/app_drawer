@@ -85,4 +85,3 @@ class DepthDrawerAnimation extends DrawerAnimation {
     return layers;
   }
 }
-

@@ -35,4 +35,3 @@ class ZoomFadeDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

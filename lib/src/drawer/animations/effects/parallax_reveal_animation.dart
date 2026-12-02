@@ -76,7 +76,10 @@ class ParallaxRevealDrawerAnimation extends DrawerAnimation {
         ),
       ),
       Transform.translate(
-        offset: Offset(sign * menuWidth * 0.68 * (1 - p) * 0.0 + sign * menuWidth * p, 0),
+        offset: Offset(
+          sign * menuWidth * 0.68 * (1 - p) * 0.0 + sign * menuWidth * p,
+          0,
+        ),
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(borderRadius * 0.5 * p),
@@ -99,4 +102,3 @@ class ParallaxRevealDrawerAnimation extends DrawerAnimation {
     ];
   }
 }
-

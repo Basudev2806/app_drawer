@@ -39,4 +39,3 @@ class SlideFadeDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

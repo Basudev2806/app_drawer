@@ -45,4 +45,3 @@ class FlipDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

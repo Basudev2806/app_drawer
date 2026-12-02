@@ -44,9 +44,7 @@ class PageTurnDrawerAnimation extends DrawerAnimation {
               begin: opensFromLeft
                   ? Alignment.centerLeft
                   : Alignment.centerRight,
-              end: opensFromLeft
-                  ? Alignment.centerRight
-                  : Alignment.centerLeft,
+              end: opensFromLeft ? Alignment.centerRight : Alignment.centerLeft,
               colors: <Color>[
                 Colors.black.withValues(alpha: 0.28 * (1 - p)),
                 Colors.transparent,
@@ -59,4 +57,3 @@ class PageTurnDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

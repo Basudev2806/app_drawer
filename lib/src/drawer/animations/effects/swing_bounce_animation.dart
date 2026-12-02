@@ -46,4 +46,3 @@ class SwingBounceDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

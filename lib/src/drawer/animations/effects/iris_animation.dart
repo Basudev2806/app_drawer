@@ -44,9 +44,7 @@ class _IrisClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final center = Offset(size.width * 0.5, size.height * 0.5);
-    final maxRadius = math.sqrt(
-      center.dx * center.dx + center.dy * center.dy,
-    );
+    final maxRadius = math.sqrt(center.dx * center.dx + center.dy * center.dy);
     return Path()
       ..addOval(Rect.fromCircle(center: center, radius: maxRadius * progress));
   }
@@ -54,4 +52,3 @@ class _IrisClipper extends CustomClipper<Path> {
   @override
   bool shouldReclip(_IrisClipper oldClipper) => oldClipper.progress != progress;
 }
-

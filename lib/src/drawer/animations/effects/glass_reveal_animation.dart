@@ -38,9 +38,7 @@ class GlassRevealDrawerAnimation extends DrawerAnimation {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.14 * p),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.35 * p),
-            ),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.35 * p)),
           ),
           child: Transform.scale(scale: 0.94 + 0.06 * p, child: child),
         ),
@@ -48,4 +46,3 @@ class GlassRevealDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

@@ -46,4 +46,3 @@ class SwingDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

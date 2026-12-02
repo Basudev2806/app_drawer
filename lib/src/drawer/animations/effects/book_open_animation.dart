@@ -103,4 +103,3 @@ class BookOpenDrawerAnimation extends DrawerAnimation {
     ];
   }
 }
-

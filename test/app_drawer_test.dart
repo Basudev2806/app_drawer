@@ -311,37 +311,38 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('fold style works inside a constrained container without overflow', (
-      tester,
-    ) async {
-      final controller = AppDrawerController();
-      addTearDown(controller.dispose);
+    testWidgets(
+      'fold style works inside a constrained container without overflow',
+      (tester) async {
+        final controller = AppDrawerController();
+        addTearDown(controller.dispose);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 360,
-                height: 300,
-                child: AppDrawer(
-                  controller: controller,
-                  style: AppDrawerStyle.fold,
-                  drawerWidth: 0.72,
-                  items: const <AppDrawerItem>[AppDrawerItem(label: 'Home')],
-                  content: const Center(child: Text('Embedded')),
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 360,
+                  height: 300,
+                  child: AppDrawer(
+                    controller: controller,
+                    style: AppDrawerStyle.fold,
+                    drawerWidth: 0.72,
+                    items: const <AppDrawerItem>[AppDrawerItem(label: 'Home')],
+                    content: const Center(child: Text('Embedded')),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      controller.open();
-      await tester.pump(const Duration(milliseconds: 140));
-      await tester.pumpAndSettle();
+        controller.open();
+        await tester.pump(const Duration(milliseconds: 140));
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-    });
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

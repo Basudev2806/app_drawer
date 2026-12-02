@@ -311,10 +311,7 @@ class _ExpandableItemTile extends StatelessWidget {
                       padding: const EdgeInsetsDirectional.only(start: 8),
                       decoration: BoxDecoration(
                         border: BorderDirectional(
-                          start: BorderSide(
-                            color: theme.accentColor,
-                            width: 2,
-                          ),
+                          start: BorderSide(color: theme.accentColor, width: 2),
                         ),
                       ),
                       child: Column(

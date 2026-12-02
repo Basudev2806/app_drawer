@@ -57,4 +57,3 @@ class _DiamondMaskClipper extends CustomClipper<Path> {
   bool shouldReclip(_DiamondMaskClipper oldClipper) =>
       oldClipper.progress != progress;
 }
-

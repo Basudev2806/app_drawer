@@ -249,4 +249,3 @@ class DrawerAnimationRegistry {
     return all.where((m) => m.category == category).toList(growable: false);
   }
 }
-

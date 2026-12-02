@@ -41,4 +41,3 @@ class SpringDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

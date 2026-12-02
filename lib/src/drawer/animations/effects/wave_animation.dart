@@ -83,4 +83,3 @@ class _WaveClipper extends CustomClipper<Path> {
       oldClipper.progress != progress ||
       oldClipper.opensFromLeft != opensFromLeft;
 }
-

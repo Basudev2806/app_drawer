@@ -17,7 +17,8 @@ class CarouselDrawerAnimation extends DrawerAnimation {
   DrawerAnimationCategory get category => DrawerAnimationCategory.threeD;
 
   @override
-  String get description => 'Drawer and main content move like carousel panels.';
+  String get description =>
+      'Drawer and main content move like carousel panels.';
 
   @override
   double get recommendedMinScale => 0.85;
@@ -106,4 +107,3 @@ class CarouselDrawerAnimation extends DrawerAnimation {
     ];
   }
 }
-

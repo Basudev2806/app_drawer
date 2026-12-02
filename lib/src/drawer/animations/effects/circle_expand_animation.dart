@@ -60,4 +60,3 @@ class _EdgeCircleClipper extends CustomClipper<Path> {
       oldClipper.progress != progress ||
       oldClipper.opensFromLeft != opensFromLeft;
 }
-

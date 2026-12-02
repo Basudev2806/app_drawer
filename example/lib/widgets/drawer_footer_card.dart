@@ -112,4 +112,3 @@ class _QuickToggle extends StatelessWidget {
     );
   }
 }
-

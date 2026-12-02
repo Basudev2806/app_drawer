@@ -107,4 +107,3 @@ class PerspectiveDrawerAnimation extends DrawerAnimation {
     ];
   }
 }
-

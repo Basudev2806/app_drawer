@@ -641,12 +641,11 @@ class _AppDrawerState extends State<AppDrawer>
               return GestureDetector(
                 behavior: HitTestBehavior.translucent,
                 onHorizontalDragStart: widget.dragEnabled
-                    ? (d) =>
-                        _handleDragStart(d, availableWidth, opensFromLeft)
+                    ? (d) => _handleDragStart(d, availableWidth, opensFromLeft)
                     : null,
                 onHorizontalDragUpdate: widget.dragEnabled
                     ? (d) =>
-                        _handleDragUpdate(d, drawerPixelWidth, opensFromLeft)
+                          _handleDragUpdate(d, drawerPixelWidth, opensFromLeft)
                     : null,
                 onHorizontalDragEnd: widget.dragEnabled
                     ? (d) => _handleDragEnd(d, opensFromLeft)
@@ -1630,7 +1629,10 @@ class _AppDrawerMenuContent extends StatelessWidget {
             for (var i = 0; i < items.length; i++)
               Opacity(
                 opacity: Curves.easeOutCubic.transform(
-                  ((progress - (items.length <= 1 ? 0.0 : 0.3 * i / (items.length - 1))) /
+                  ((progress -
+                              (items.length <= 1
+                                  ? 0.0
+                                  : 0.3 * i / (items.length - 1))) /
                           0.7)
                       .clamp(0.0, 1.0),
                 ),

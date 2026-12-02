@@ -145,7 +145,9 @@ class AppDrawerController extends ChangeNotifier {
     }
     _selectedId = match.effectiveId ?? idOrAlias;
     if (match.page != null) {
-      if (maintainPageHistory && _page != null && !identical(_page, match.page)) {
+      if (maintainPageHistory &&
+          _page != null &&
+          !identical(_page, match.page)) {
         _pageHistory.add(_page!);
       }
       _page = match.page;

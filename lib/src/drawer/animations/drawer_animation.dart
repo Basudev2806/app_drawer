@@ -141,4 +141,3 @@ bool drawerOpensFromLeft(BuildContext context, AppDrawerDirection direction) {
   final isLtr = Directionality.of(context) == TextDirection.ltr;
   return direction == AppDrawerDirection.start ? isLtr : !isLtr;
 }
-

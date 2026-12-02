@@ -43,4 +43,3 @@ class HingeDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

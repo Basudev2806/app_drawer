@@ -43,4 +43,3 @@ class RotateDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

@@ -42,7 +42,8 @@ class AnimationGalleryScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              for (final category in DrawerAnimationCategory.values) ...<Widget>[
+              for (final category
+                  in DrawerAnimationCategory.values) ...<Widget>[
                 _CategorySection(
                   category: category,
                   items: registry.byCategory(category),

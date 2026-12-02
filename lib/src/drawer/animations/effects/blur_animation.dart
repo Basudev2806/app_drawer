@@ -85,4 +85,3 @@ class BlurDrawerAnimation extends DrawerAnimation {
     ];
   }
 }
-

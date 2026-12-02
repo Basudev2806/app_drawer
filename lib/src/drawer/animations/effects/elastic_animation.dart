@@ -37,4 +37,3 @@ class ElasticDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

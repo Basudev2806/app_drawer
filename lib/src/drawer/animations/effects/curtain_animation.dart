@@ -51,4 +51,3 @@ class _CurtainClipper extends CustomClipper<Path> {
   bool shouldReclip(_CurtainClipper oldClipper) =>
       oldClipper.progress != progress;
 }
-

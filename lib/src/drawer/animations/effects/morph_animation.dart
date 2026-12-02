@@ -17,7 +17,8 @@ class MorphDrawerAnimation extends DrawerAnimation {
   DrawerAnimationCategory get category => DrawerAnimationCategory.creative;
 
   @override
-  String get description => 'Drawer morphs from a compact shape into a full panel.';
+  String get description =>
+      'Drawer morphs from a compact shape into a full panel.';
 
   @override
   Widget build({
@@ -34,7 +35,9 @@ class MorphDrawerAnimation extends DrawerAnimation {
       child: Opacity(
         opacity: p,
         child: Transform.scale(
-          alignment: opensFromLeft ? Alignment.centerLeft : Alignment.centerRight,
+          alignment: opensFromLeft
+              ? Alignment.centerLeft
+              : Alignment.centerRight,
           scale: 0.35 + 0.65 * p,
           child: child,
         ),
@@ -42,4 +45,3 @@ class MorphDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

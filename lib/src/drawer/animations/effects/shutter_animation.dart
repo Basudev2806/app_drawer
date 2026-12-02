@@ -56,4 +56,3 @@ class _ShutterClipper extends CustomClipper<Path> {
   bool shouldReclip(_ShutterClipper oldClipper) =>
       oldClipper.progress != progress;
 }
-

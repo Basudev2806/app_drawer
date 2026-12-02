@@ -504,4 +504,3 @@ class _SliderControl extends StatelessWidget {
     );
   }
 }
-

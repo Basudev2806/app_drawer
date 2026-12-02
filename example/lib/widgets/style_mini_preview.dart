@@ -127,8 +127,7 @@ class StyleMiniPreview extends StatelessWidget {
   Matrix4 _previewTransform(AppDrawerStyle style) {
     final m = Matrix4.identity()..setEntry(3, 2, 0.002);
     return switch (style) {
-      AppDrawerStyle.tilt ||
-      AppDrawerStyle.perspective => m..rotateY(-0.35),
+      AppDrawerStyle.tilt || AppDrawerStyle.perspective => m..rotateY(-0.35),
       AppDrawerStyle.cube || AppDrawerStyle.flip => m..rotateY(-0.55),
       AppDrawerStyle.door || AppDrawerStyle.hinge => m..rotateY(-0.65),
       AppDrawerStyle.float || AppDrawerStyle.carousel =>
@@ -138,7 +137,8 @@ class StyleMiniPreview extends StatelessWidget {
       AppDrawerStyle.pivot || AppDrawerStyle.rotate => m..rotateZ(0.14),
       AppDrawerStyle.stack ||
       AppDrawerStyle.depth => m..scaleByDouble(0.92, 0.92, 1, 1),
-      AppDrawerStyle.fold || AppDrawerStyle.bookOpen => m..rotateY(-math.pi / 10),
+      AppDrawerStyle.fold ||
+      AppDrawerStyle.bookOpen => m..rotateY(-math.pi / 10),
       _ => m,
     };
   }

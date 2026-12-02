@@ -36,4 +36,3 @@ class OvershootDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-

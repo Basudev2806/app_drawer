@@ -51,4 +51,3 @@ class _SplitClipper extends CustomClipper<Path> {
   bool shouldReclip(_SplitClipper oldClipper) =>
       oldClipper.progress != progress;
 }
-

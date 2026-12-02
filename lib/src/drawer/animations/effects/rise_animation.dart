@@ -30,11 +30,7 @@ class RiseDrawerAnimation extends DrawerAnimation {
 
     return Opacity(
       opacity: p,
-      child: FractionalTranslation(
-        translation: Offset(0, 1 - p),
-        child: child,
-      ),
+      child: FractionalTranslation(translation: Offset(0, 1 - p), child: child),
     );
   }
 }
-

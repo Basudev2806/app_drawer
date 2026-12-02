@@ -106,4 +106,3 @@ class _RippleRingPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.opensFromLeft != opensFromLeft;
 }
-

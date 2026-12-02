@@ -37,4 +37,3 @@ class ZoomDrawerAnimation extends DrawerAnimation {
     );
   }
 }
-
