@@ -6,12 +6,25 @@ on:
       - main
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+*"
+
   pull_request:
+
   workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Create GitHub Release from selected version tag"
+        required: false
+        type: boolean
+        default: false
+
   workflow_call:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   verify:
@@ -27,10 +40,12 @@ jobs:
           persist-credentials: false
 
       - name: Verify Git repository
+        shell: bash
         run: |
           git --version
           git rev-parse --show-object-format
           git log -1 --oneline
+          git fsck --full
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -55,6 +70,14 @@ jobs:
       - name: Test package
         run: flutter test --coverage
 
+      - name: Upload test coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-test-coverage
+          path: coverage/lcov.info
+          retention-days: 14
+          if-no-files-found: warn
+
       - name: Install example dependencies
         working-directory: example
         run: flutter pub get
@@ -72,11 +95,21 @@ jobs:
 
       - name: CI summary
         if: always()
+        shell: bash
         run: |
-          echo "## Flutter Package CI" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Repository: $GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Status: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Flutter Package CI"
+            echo ""
+            echo "| Property | Value |"
+            echo "|---|---|"
+            echo "| Package | app_drawer |"
+            echo "| Repository | $GITHUB_REPOSITORY |"
+            echo "| Commit | $GITHUB_SHA |"
+            echo "| Reference | $GITHUB_REF_NAME |"
+            echo "| Reference type | $GITHUB_REF_TYPE |"
+            echo "| Event | $GITHUB_EVENT_NAME |"
+            echo "| Status | ${{ job.status }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   release:
     name: Create GitHub Release
@@ -84,9 +117,16 @@ jobs:
 
     if: >-
       success() &&
+      github.workflow == 'CI' &&
       github.ref_type == 'tag' &&
       startsWith(github.ref_name, 'v') &&
-      github.workflow == 'CI'
+      (
+        github.event_name == 'push' ||
+        (
+          github.event_name == 'workflow_dispatch' &&
+          inputs.create_release == true
+        )
+      )
 
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -101,51 +141,148 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Verify release reference
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Reference: $GITHUB_REF"
+          echo "Reference type: $GITHUB_REF_TYPE"
+          echo "Release tag: $GITHUB_REF_NAME"
+          echo "Commit: $GITHUB_SHA"
+
+          if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
+            echo "::error::A Git version tag is required."
+            exit 1
+          fi
+
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.+-]+)?$ ]]; then
+            echo "::error::Invalid release tag format."
+            exit 1
+          fi
+
       - name: Validate release version
+        id: version
         shell: bash
         run: |
           set -euo pipefail
 
           TAG_VERSION="${GITHUB_REF_NAME#v}"
-          PUBSPEC_VERSION="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | tr -d '\r')"
 
-          if [ "$TAG_VERSION" != "$PUBSPEC_VERSION" ]; then
-            echo "::error::Tag and pubspec.yaml versions do not match"
+          PUBSPEC_VERSION="$(sed -n \
+            's/^version:[[:space:]]*//p' \
+            pubspec.yaml | tr -d '\r')"
+
+          echo "Git tag version: $TAG_VERSION"
+          echo "Package version: $PUBSPEC_VERSION"
+
+          if [ -z "$PUBSPEC_VERSION" ]; then
+            echo "::error::Version not found in pubspec.yaml"
             exit 1
           fi
 
-          echo "Validated version: $TAG_VERSION"
+          if [ "$TAG_VERSION" != "$PUBSPEC_VERSION" ]; then
+            echo "::error::Git tag and pubspec.yaml versions do not match."
+            exit 1
+          fi
 
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
+          echo "version=$TAG_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Extract release notes from CHANGELOG.md
+        id: changelog
         shell: bash
         run: |
           set -euo pipefail
 
-          if gh release view "$GITHUB_REF_NAME" \
-            --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release already exists."
+          VERSION="${{ steps.version.outputs.version }}"
+
+          awk -v version="$VERSION" '
+            /^## / {
+              if (found) exit
+              if ($2 == version) {
+                found = 1
+                next
+              }
+            }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
+            echo "::warning::No matching changelog entry found."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            cat "$RUNNER_TEMP/release-notes.md"
+          fi
+
+      - name: Create GitHub Release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_CHANGELOG: ${{ steps.changelog.outputs.available }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          TAG="$GITHUB_REF_NAME"
+
+          if gh release view "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            >/dev/null 2>&1; then
+
+            echo "GitHub Release $TAG already exists."
+            echo "status=existing" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          RELEASE_ARGS=()
+          RELEASE_ARGS=(
+            --repo "$GITHUB_REPOSITORY"
+            --verify-tag
+            --title "App Drawer $TAG"
+          )
 
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+          if [[ "${TAG%%+*}" == *-* ]]; then
             RELEASE_ARGS+=(--prerelease)
-          else
-            RELEASE_ARGS+=(--latest)
           fi
 
-          gh release create "$GITHUB_REF_NAME" \
-            --repo "$GITHUB_REPOSITORY" \
-            --verify-tag \
-            --title "App Drawer $GITHUB_REF_NAME" \
-            --generate-notes \
-            "${RELEASE_ARGS[@]}"
+          if [[ "$HAS_CHANGELOG" == "true" ]]; then
+            RELEASE_ARGS+=(
+              --notes-file "$RUNNER_TEMP/release-notes.md"
+            )
+          else
+            RELEASE_ARGS+=(--generate-notes)
+          fi
+
+          gh release create "$TAG" "${RELEASE_ARGS[@]}"
+
+          echo "status=created" >> "$GITHUB_OUTPUT"
+
+      - name: Verify GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release view "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY"
 
       - name: Release summary
+        if: always()
+        shell: bash
         run: |
-          echo "## GitHub Release Successful" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Version: ${GITHUB_REF_NAME#v}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## GitHub Release"
+            echo ""
+            echo "| Property | Value |"
+            echo "|---|---|"
+            echo "| Package | app_drawer |"
+            echo "| Version | ${GITHUB_REF_NAME#v} |"
+            echo "| Tag | $GITHUB_REF_NAME |"
+            echo "| Commit | $GITHUB_SHA |"
+            echo "| Status | ${{ job.status }} |"
+            echo "| Release action | ${{ steps.release.outputs.status }} |"
+            echo ""
+            echo "[GitHub Release](https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME)"
+            echo ""
+            echo "[pub.dev Package](https://pub.dev/packages/app_drawer)"
+          } >> "$GITHUB_STEP_SUMMARY"
