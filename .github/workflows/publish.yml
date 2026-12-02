@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: pub-dev-publishing
@@ -123,6 +122,7 @@ jobs:
 
       - name: Validation summary
         if: always()
+        shell: bash
         run: |
           {
             echo "## Release Validation"
@@ -197,13 +197,56 @@ jobs:
       - name: Validate package publication
         run: flutter pub publish --dry-run
 
+      - name: Verify GitHub OIDC availability
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]]; then
+            echo "::error::GitHub OIDC request URL is unavailable."
+            exit 1
+          fi
+
+          if [[ -z "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]]; then
+            echo "::error::GitHub OIDC request token is unavailable."
+            exit 1
+          fi
+
+          echo "GitHub OIDC is available."
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Reference: $GITHUB_REF"
+          echo "Reference type: $GITHUB_REF_TYPE"
+          echo "Event: $GITHUB_EVENT_NAME"
+
+      - name: Configure pub.dev OIDC credentials
+        id: oidc
+        uses: flutter-actions/setup-pubdev-credentials@v1
+
+      - name: Verify pub.dev authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if ! dart pub token list | grep -Fq 'https://pub.dev'; then
+            echo "::error::pub.dev authentication credentials are missing."
+            exit 1
+          fi
+
+          echo "pub.dev credentials are configured."
+
       - name: Publish to pub.dev using OIDC
+        id: publication
+        timeout-minutes: 5
+        env:
+          CI: "true"
         run: flutter pub publish --force
 
       - name: Publication summary
         if: always()
         env:
           VERSION: ${{ needs.validate.outputs.version }}
+          OIDC_RESULT: ${{ steps.oidc.outcome }}
+          PUBLISH_RESULT: ${{ steps.publication.outcome }}
         shell: bash
         run: |
           {
@@ -216,8 +259,11 @@ jobs:
             echo "| Repository | $GITHUB_REPOSITORY |"
             echo "| Commit | $GITHUB_SHA |"
             echo "| Tag | $GITHUB_REF_NAME |"
+            echo "| Reference type | $GITHUB_REF_TYPE |"
             echo "| Authentication | GitHub OIDC |"
+            echo "| OIDC configuration | $OIDC_RESULT |"
             echo "| Environment | pub.dev |"
+            echo "| Publication result | $PUBLISH_RESULT |"
             echo "| Status | ${{ job.status }} |"
             echo ""
             echo "[View package](https://pub.dev/packages/app_drawer)"
@@ -258,6 +304,7 @@ jobs:
             echo "- Version: ${{ needs.validate.outputs.version }}"
             echo "- Tag: $GITHUB_REF_NAME"
             echo "- Commit: $GITHUB_SHA"
+            echo "- Authentication: GitHub OIDC"
             echo ""
             echo "[pub.dev](https://pub.dev/packages/app_drawer)"
             echo ""
